@@ -182,7 +182,10 @@ export function proposeSchedule(ctx: ContextSnapshot, options: SchedulingOptions
   const durationOf = (t: Task) => prio.get(t.id)?.estimateMinutes ?? Math.max(5, (t.estimateMinutes ?? plan.defaultTaskMinutes) - t.timeLogs.reduce((a, b) => a + b.minutes, 0));
   const scoreOf = (t: Task) => prio.get(t.id)?.score ?? 0;
   // Blocked tasks have no priority score (they are excluded from recommendations); compute order from priority then deadline.
-  const order = eligible.slice().sort((a, b) => scoreOf(b) - scoreOf(a) || (a.deadline ?? '9').localeCompare(b.deadline ?? '9'));
+  // Routine occurrences with a preferred time are anchored first so ranked work cannot take
+  // their slot; everything else is ordered by priority, then deadline.
+  const anchored = (t: Task) => (t.routineId && t.scheduledStart ? 1 : 0);
+  const order = eligible.slice().sort((a, b) => anchored(b) - anchored(a) || scoreOf(b) - scoreOf(a) || (a.deadline ?? '9').localeCompare(b.deadline ?? '9'));
 
   const placements = new Map<string, Placement>();
   let backtracks = 0;
@@ -382,7 +385,9 @@ export function proposeSchedule(ctx: ContextSnapshot, options: SchedulingOptions
   }
 
   // 9. Conflicts in the calendar and in the current schedule.
-  const conflicts = findConflicts(occ.filter((o) => !(o.kind === 'block' && o.flexible)));
+  // Protected time (meals, sleep) that falls inside a commitment is not a conflict: the
+  // commitment wins and that time is simply unavailable. Only commitment overlaps are reported.
+  const conflicts = findConflicts(occ.filter((o) => o.source === 'event' && !(o.kind === 'block' && o.flexible)));
   const existingConflicts: string[] = [];
   const busy = occ.filter((o) => !(o.kind === 'block' && o.flexible) && !o.allDay);
   for (const t of ctx.openTasks) {

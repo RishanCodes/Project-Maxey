@@ -143,6 +143,26 @@ describe('Scheduling Engine', () => {
     }
   });
 
+  it('keeps routine occurrences at their preferred time ahead of ranked work', () => {
+    const routine = task({ title: 'Stretch', estimateMinutes: 15, importance: 1, routineId: 'r1', occurrenceDate: '2026-12-14', scheduledStart: at(21, 30).toISOString(), scheduledEnd: at(21, 45).toISOString() });
+    const busy = task({ title: 'Big', estimateMinutes: 60, importance: 5, splittable: false });
+    // Only 21:00–22:00 is free, so ranked work would take the routine's slot without anchoring.
+    const ctx = assembleContext(data({ tasks: [busy, routine], events: [event('Busy', at(9), at(21))] }), NOW);
+    const p = proposeSchedule(ctx, { days: 1 });
+    const r = p.blocks.find((b) => b.taskId === routine.id)!;
+    expect(r.start.getHours()).toBe(21);
+    expect(r.start.getMinutes()).toBe(30);
+  });
+
+  it('does not report protected time inside a commitment as a conflict', () => {
+    const d = data({ events: [event('School', at(8), at(15))] });
+    d.prefs.protectedTime.push({ id: 'lunch', label: 'Lunch', kind: 'meal', weekdays: [0, 1, 2, 3, 4, 5, 6], start: '12:30', end: '13:00', enabled: true });
+    const p = proposeSchedule(assembleContext(d, NOW), { days: 1 });
+    expect(p.conflicts).toHaveLength(0);
+    const clash = proposeSchedule(assembleContext(data({ events: [event('A', at(10), at(11)), event('B', at(10, 30), at(11, 30))] }), NOW), { days: 1 });
+    expect(clash.conflicts).toHaveLength(1);
+  });
+
   it('never schedules into sleep and reports tasks that cannot fit', () => {
     const big = task({ title: 'Huge', estimateMinutes: 2000, splittable: false });
     const ctx = assembleContext(data({ tasks: [big] }), NOW);

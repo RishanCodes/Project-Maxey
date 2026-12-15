@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, ChevronsLeft, ChevronsRight, Grid2x2, Plus, Search, Zap, X, Timer, Square, FlaskConical } from 'lucide-react';
@@ -140,7 +141,9 @@ export function Shell() {
         </header>
 
         <main className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 overflow-x-clip px-3 pb-28 pt-4 sm:px-6 sm:pt-6 lg:pb-10">
-          <Outlet />
+          <Suspense fallback={<div className="p-8 text-sm text-muted">Loading…</div>}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
 
