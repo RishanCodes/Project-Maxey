@@ -9,7 +9,7 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test --trace off",
+    "test:e2e": "vite build && playwright test --trace off",
     "check": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": {

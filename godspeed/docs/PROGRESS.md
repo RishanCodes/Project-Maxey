@@ -1,7 +1,7 @@
 # GODSPEED OS — Development progress (checkpoint)
 
 Read this first to resume work. Spec: `/mnt/project-files/spec/godspeed-master-spec.md` (copy of the project instructions).
-Branch: `claude/project-thread-xld6fn`. App lives in `godspeed/`. Commands: `npm run dev`, `npx tsc -p tsconfig.json --noEmit`, `npx vitest run`, `npx vite build`, `node scripts/screens.mjs <base> <out> [routes]` (AT=HH:MM fixes the clock; uses the example workspace).
+Branch: `claude/project-thread-xld6fn`. App lives in `godspeed/`. Commands: `npm run dev`, `npm run test:e2e`, `npx tsc -p tsconfig.json --noEmit`, `npx vitest run`, `npx vite build`, `node scripts/screens.mjs <base> <out> [routes]` (AT=HH:MM fixes the clock; uses the example workspace).
 
 ## Workstreams
 - [x] 1. Architecture and database — data model (`src/db/types.ts`), Dexie schema v1 (`src/db/db.ts`), repositories (`src/db/repo/*`), event bus (`src/core/events.ts`), backup/restore/integrity (`src/db/backup.ts`), all 8 engines (`src/core/engines/*`), Core service + commands + automation runtime.
@@ -14,10 +14,11 @@ Branch: `claude/project-thread-xld6fn`. App lives in `godspeed/`. Commands: `npm
 - [x] 6. Automation — `src/modules/automation/Automation.tsx`: rule list with enable toggle, WHEN/IF/THEN summary, dry-run test (changes nothing), template gallery (add or customise), visual builder (trigger + parameters, nested AND/OR groups with NOT, typed fields/operators per trigger, ordered actions with parameters, {{placeholders}}, per-action "ask first", cooldown), approvals queue, execution history with catch-up/chain-depth badges, safety panel.
   - Fix: a scheduled-review rule no longer fires for a slot that passed before the rule existed (test added).
 - [x] 7. Analytics — `src/modules/analytics/Analytics.tsx`: task completion per day with linear-fit trend, weekly workload (tasks vs training, stacked hours), time allocation by category, planning accuracy (scheduled-day, deadlines, actual÷estimate), goal progression (current + snapshot trend lines when ≥2 days exist), skill mastery states per tree, project activity, academic grades vs target, athletic training mix + game stat trend, estimation accuracy table by category/kind. Categorical colours validated for the dark surface with the dataviz validator. Every chart has an explicit empty state.
-- [ ] 8. PWA/offline, onboarding, settings/backup UI, Playwright e2e, docs (README, architecture, test results, limitations)
+- [x] 8. Settings, onboarding, offline, e2e, docs — `src/modules/settings/Settings.tsx` (profile and categories; theme accent/density/text size/reduced motion/high contrast; dashboard widgets; protected time editor; planning days; engine configuration and learned preferences; JSON backup, validated restore with preview in merge or replace mode; CSV exports; integrity check and repair; selective and full deletion; workspace switch and example reset; storage usage and persistence; data-handling notes), `src/modules/onboarding/Onboarding.tsx` (8 skippable steps: name, categories, day hours and planning days, fixed weekly commitments → recurring events, protected time, goals/projects/subjects, planning style; option to explore example data; records written only on Finish), first-run redirect in `App.tsx`. Playwright suite in `tests/e2e` (7 tests, desktop + Pixel 7). Docs: README, ARCHITECTURE, TEST_RESULTS, LIMITATIONS.
+  - Fixes: onboarding finish no longer bounces back to setup (gate reads the cached prefs); Analytics cards overflowed on phones (grid items now `min-w-0`, stat hints wrap).
 
 ## Test status
-55 Vitest tests (incl. markdown sanitisation, search, related notes) (engines + integration against fake-indexeddb) passing. Type check clean. Build OK.
+See `docs/TEST_RESULTS.md`. 55 Vitest tests and 7 Playwright tests passing; type check clean; production build OK.
 
 ## Architectural decisions
 - Local-first: Dexie/IndexedDB is the only store. Two isolated databases: `godspeed-os` (real) and `godspeed-os-example` (example data), chosen via `localStorage['godspeed.workspace']`.
@@ -27,4 +28,4 @@ Branch: `claude/project-thread-xld6fn`. App lives in `godspeed/`. Commands: `npm
 - Every route except Command Centre is code-split with `React.lazy`.
 
 ## Next step
-Workstream 8: Settings, onboarding, PWA/offline, Playwright e2e, docs.
+All 8 workstreams are complete. Possible follow-ups are listed in `docs/LIMITATIONS.md`.

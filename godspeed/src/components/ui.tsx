@@ -246,10 +246,10 @@ export function PageHeader({ title, subtitle, actions, icon: Icon, eyebrow }: { 
 
 export function Stat({ label, value, hint, tone }: { label: React.ReactNode; value: React.ReactNode; hint?: React.ReactNode; tone?: 'warning' | 'success' }) {
   return (
-    <div className="rounded-xl border border-line bg-[#0c121c] px-3.5 py-3">
+    <div className="min-w-0 rounded-xl border border-line bg-[#0c121c] px-3.5 py-3">
       <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">{label}</div>
       <div className={cn('mt-1 font-display text-xl font-semibold', tone === 'warning' && 'text-warning', tone === 'success' && 'text-success')}>{value}</div>
-      {hint && <div className="mt-0.5 text-xs text-muted">{hint}</div>}
+      {hint && <div className="mt-0.5 break-words text-xs text-muted">{hint}</div>}
     </div>
   );
 }

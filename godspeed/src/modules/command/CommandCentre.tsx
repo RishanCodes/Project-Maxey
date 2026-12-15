@@ -592,7 +592,7 @@ function AthleticsWidget({ ctx }: { ctx: ContextSnapshot }) {
 
 /* ---------------------------- Customization --------------------------- */
 
-function CustomizeDialog({ open, onOpenChange, widgets }: { open: boolean; onOpenChange: (o: boolean) => void; widgets: DashboardWidget[] }) {
+export function CustomizeDialog({ open, onOpenChange, widgets }: { open: boolean; onOpenChange: (o: boolean) => void; widgets: DashboardWidget[] }) {
   const all: DashboardWidget[] = [...widgets, ...DEFAULT_DASHBOARD.filter((d) => !widgets.some((w) => w.type === d.type))];
   const save = (next: DashboardWidget[]) => updatePrefs({ dashboard: next });
   const move = (i: number, dir: -1 | 1) => {

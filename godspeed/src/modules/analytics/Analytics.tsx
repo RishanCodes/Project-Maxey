@@ -57,7 +57,7 @@ export function Analytics() {
         subtitle="Charts built only from what you have recorded. Where there isn’t enough data yet, it says so."
         actions={<Segmented value={range} onChange={setRange} options={[{ value: '7', label: '7 days' }, { value: '30', label: '30 days' }, { value: '90', label: '90 days' }]} />}
       />
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 [&>*]:min-w-0">
         <Completion data={data} days={days} />
         <Workload data={data} days={days} />
         <TimeAllocation data={data} days={days} />
