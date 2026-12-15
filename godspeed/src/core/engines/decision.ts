@@ -58,14 +58,17 @@ export function decideNextActions(ctx: ContextSnapshot, opts: { limit?: number; 
   const run = computePriorities(ctx);
   const constraints = [...ctx.constraints];
   const rejected: { title: string; reason: string }[] = run.excluded.map((e) => ({ title: e.task.title, reason: e.reason }));
-  const available = opts.availableMinutes ?? (ctx.minutesUntilNextCommitment > 0 ? ctx.minutesUntilNextCommitment : 0);
   const inCommitment = !!ctx.currentCommitment;
   const protectedNow = ctx.currentCommitment?.source === 'protected' ? ctx.currentCommitment : null;
+  // During a fixed commitment, plan for the next free window instead of "now".
+  const nextWindow = inCommitment && !protectedNow ? ctx.freeWindowsToday[0] : undefined;
+  const available = opts.availableMinutes ?? (ctx.minutesUntilNextCommitment > 0 ? ctx.minutesUntilNextCommitment : nextWindow ? nextWindow.minutes : 0);
   const capReached = ctx.workload.completedMinutesToday >= ctx.prefs.planning.maxFocusMinutesPerDay;
   const lowEnergy = ctx.energy != null && ctx.energy <= 2;
   const pain = !!ctx.recovery?.pain;
 
-  if (available > 0) constraints.push(`${available} min free until your next commitment.`);
+  if (nextWindow) constraints.push(`You're in ${ctx.currentCommitment!.title} now, so these are for your next free window at ${nextWindow.start.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} (${nextWindow.minutes} min).`);
+  else if (available > 0) constraints.push(`${available} min free until your next commitment.`);
   else if (!inCommitment) constraints.push('No more free working time today inside your planning hours.');
 
   const options: ActionOption[] = [];
@@ -99,6 +102,7 @@ export function decideNextActions(ctx: ContextSnapshot, opts: { limit?: number; 
   const recommendations = options.slice(0, limit);
   const alternatives = options.slice(limit, limit + 4);
   const top = recommendations[0];
+  if (nextWindow && top && top.kind === 'task') top.reasoning.unshift(`For after ${ctx.currentCommitment!.title} (free from ${nextWindow.start.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}).`);
   const summary = top
     ? top.kind === 'rest'
       ? `Recommended: ${top.title}. ${top.reasoning[0] ?? ''}`
@@ -111,7 +115,7 @@ function scoreTask(r: PriorityResult, ctx: ContextSnapshot, available: number): 
   const t = r.task;
   const reasoning: string[] = [explainPriority(r)];
   const timeFit = available <= 0 ? 50 : r.estimateMinutes <= available ? clamp(100 - ((available - r.estimateMinutes) / Math.max(available, 1)) * 40, 60, 100) : t.splittable ? 45 : 0;
-  if (available > 0) reasoning.push(r.estimateMinutes <= available ? `Fits in the ${available} min you have before your next commitment.` : `Longer than the ${available} min free now; you can start it and continue later.`);
+  if (available > 0) reasoning.push(r.estimateMinutes <= available ? `Fits in the ${available} min free window.` : `Longer than the ${available} min free window; you can start it and continue later.`);
   let energyFit = 60;
   if (ctx.energy != null) {
     const need = t.energy === 'high' ? 3 : t.energy === 'medium' ? 2 : 1;

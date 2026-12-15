@@ -361,3 +361,10 @@ export async function recalculatePriorities(command = 'Recalculate priorities'):
     run.ranked.slice(0, 3).map((r) => `${r.task.title}: ${r.score}`),
   );
 }
+
+/** Persists a live Decision Engine option as a recommendation and records the user's response to it. */
+export async function respondToOption(opt: ActionOption, result: DecisionResult, response: Response, opts: { until?: Date; reason?: string } = {}): Promise<void> {
+  const rec = await saveRecommendation(optionToRec(opt, result));
+  await recordDecision('Next action (Command Centre)', 'Decision', `${response}: ${opt.title}`, {}, { score: opt.score }, opt.reasoning);
+  await respondToRecommendation(rec.id, response, opts);
+}

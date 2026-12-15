@@ -1,0 +1,132 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-bg: #090c12;
+  --color-bg-2: #141b27;
+  --color-surface: #0f1520;
+  --color-surface-2: #182132;
+  --color-line: #1f2a3c;
+  --color-line-2: #2a3850;
+  --color-text: #e8edf7;
+  --color-muted: #8b9ab0;
+  --color-faint: #5d6b80;
+  --color-accent: var(--accent, #69aaff);
+  --color-accent-strong: color-mix(in oklab, var(--accent, #69aaff) 80%, white);
+  --color-accent-soft: color-mix(in oklab, var(--accent, #69aaff) 16%, transparent);
+  --color-success: #4fd1a5;
+  --color-warning: #f5b85b;
+  --color-danger: #ff6b7d;
+  --color-violet: #a48bff;
+
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+
+  --shadow-glow: 0 0 0 1px color-mix(in oklab, var(--accent, #69aaff) 35%, transparent), 0 8px 30px -12px color-mix(in oklab, var(--accent, #69aaff) 45%, transparent);
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 10px 30px -18px rgb(0 0 0 / 0.8);
+
+  --animate-fade-in: fade-in 180ms ease-out;
+  --animate-rise: rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+:root {
+  color-scheme: dark;
+  --accent: #69aaff;
+  --font-scale: 1;
+}
+
+html {
+  font-size: calc(16px * var(--font-scale));
+  background: var(--color-bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, color-mix(in oklab, var(--accent) 8%, transparent), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgb(105 170 255 / 0.04), transparent 60%),
+    var(--color-bg);
+  background-attachment: fixed;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2a3850 transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+.high-contrast {
+  --color-muted: #b9c4d6;
+  --color-faint: #93a1b8;
+  --color-line: #33425c;
+  --color-line-2: #4a5d7e;
+}
+
+.compact .density-pad { padding: 0.75rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Markdown rendering for notes and journal */
+.prose-gs { line-height: 1.65; color: var(--color-text); }
+.prose-gs h1, .prose-gs h2, .prose-gs h3 { font-family: var(--font-display); font-weight: 600; margin: 1.2em 0 0.5em; }
+.prose-gs h1 { font-size: 1.5rem; }
+.prose-gs h2 { font-size: 1.25rem; }
+.prose-gs h3 { font-size: 1.05rem; }
+.prose-gs p { margin: 0.6em 0; }
+.prose-gs ul, .prose-gs ol { padding-left: 1.4em; margin: 0.6em 0; }
+.prose-gs ul { list-style: disc; }
+.prose-gs ol { list-style: decimal; }
+.prose-gs a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.prose-gs code { font-family: var(--font-mono); background: var(--color-surface-2); padding: 0.1em 0.35em; border-radius: 5px; font-size: 0.9em; }
+.prose-gs pre { background: var(--color-surface-2); padding: 0.8em 1em; border-radius: 10px; overflow-x: auto; }
+.prose-gs pre code { background: none; padding: 0; }
+.prose-gs blockquote { border-left: 3px solid var(--accent); padding-left: 0.9em; color: var(--color-muted); margin: 0.8em 0; }
+.prose-gs table { border-collapse: collapse; width: 100%; }
+.prose-gs th, .prose-gs td { border: 1px solid var(--color-line); padding: 0.4em 0.6em; text-align: left; }
+.prose-gs hr { border-color: var(--color-line); margin: 1.2em 0; }
+.prose-gs .wikilink { color: var(--accent); background: var(--color-accent-soft); padding: 0 0.3em; border-radius: 5px; text-decoration: none; cursor: pointer; }
+.prose-gs .wikilink.missing { color: var(--color-warning); background: rgb(245 184 91 / 0.1); }
+
+/* React Flow theme */
+.react-flow { --xy-background-color: transparent; --xy-edge-stroke: #2f4466; --xy-edge-stroke-selected: var(--accent); --xy-handle-background-color: var(--accent); --xy-handle-border-color: var(--color-bg); --xy-minimap-background-color: #0f1520; --xy-controls-button-background-color: #141b27; --xy-controls-button-background-color-hover: #1d2738; --xy-controls-button-color: #e8edf7; --xy-controls-button-border-color: #1f2a3c; --xy-attribution-background-color: transparent; }
+.react-flow__attribution { display: none; }
+.react-flow__handle { width: 10px; height: 10px; }

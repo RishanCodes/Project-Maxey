@@ -138,7 +138,7 @@ describe('Scheduling Engine', () => {
     // 09:00–10:00 is too short for 120 min; class 10–12, lunch 12–13 → first fit 13:00
     expect(b.start.getHours()).toBe(13);
     for (const blk of p.blocks) {
-      expect(blk.end <= ev.start ? true : blk.start >= new Date(ev.end)).toBe(true);
+      expect(blk.end <= new Date(ev.start) ? true : blk.start >= new Date(ev.end)).toBe(true);
       expect(blk.start >= at(13) || blk.end <= at(12)).toBe(true);
     }
   });
