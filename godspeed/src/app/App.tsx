@@ -15,6 +15,7 @@ const Athletics = lazy(() => import('@/modules/athletics/Athletics').then((m) =>
 const Knowledge = lazy(() => import('@/modules/knowledge/Knowledge').then((m) => ({ default: m.Knowledge })));
 const Journal = lazy(() => import('@/modules/journal/Journal').then((m) => ({ default: m.Journal })));
 const Automation = lazy(() => import('@/modules/automation/Automation').then((m) => ({ default: m.Automation })));
+const Analytics = lazy(() => import('@/modules/analytics/Analytics').then((m) => ({ default: m.Analytics })));
 const Core = lazy(() => import('@/modules/core/Core').then((m) => ({ default: m.Core })));
 
 export function App() {
@@ -38,6 +39,7 @@ export function App() {
             <Route path="knowledge/:id" element={<Knowledge />} />
             <Route path="journal" element={<Journal />} />
             <Route path="automation" element={<Automation />} />
+            <Route path="analytics" element={<Analytics />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

@@ -13,7 +13,7 @@ Branch: `claude/project-thread-xld6fn`. App lives in `godspeed/`. Commands: `npm
 - [x] 5. Academics, athletics, knowledge, journal — `src/modules/academics` (subjects with grading weights that must total 100%, assignments/exams/grades, weighted grade per category, upcoming deadlines, "Plan study" runs the Scheduling Engine and shows an accept/postpone recommendation, subject notes/resources, academic objective link), `src/modules/athletics` (sessions with RPE, drills and skill practice credit; games with customisable stats, season averages and per-stat history; daily recovery check-in; weekly development review; load chart with optional ceiling; no diagnosis, rest framed positively), `src/modules/knowledge` (markdown via marked + DOMPurify, [[wiki links]] with backlinks, folders, tags, full-text search, related notes by links/tags/records/keywords with reasons, resource library, idea inbox → task, pinned, archive, cross-module refs via `src/components/refs.tsx`), `src/modules/journal` (daily with custom prompts, weekly reflection, memories, achievements, calendar browse, search, tags, links to goals/projects; private).
 - [x] 6. Automation — `src/modules/automation/Automation.tsx`: rule list with enable toggle, WHEN/IF/THEN summary, dry-run test (changes nothing), template gallery (add or customise), visual builder (trigger + parameters, nested AND/OR groups with NOT, typed fields/operators per trigger, ordered actions with parameters, {{placeholders}}, per-action "ask first", cooldown), approvals queue, execution history with catch-up/chain-depth badges, safety panel.
   - Fix: a scheduled-review rule no longer fires for a slot that passed before the rule existed (test added).
-- [ ] 7. Analytics
+- [x] 7. Analytics — `src/modules/analytics/Analytics.tsx`: task completion per day with linear-fit trend, weekly workload (tasks vs training, stacked hours), time allocation by category, planning accuracy (scheduled-day, deadlines, actual÷estimate), goal progression (current + snapshot trend lines when ≥2 days exist), skill mastery states per tree, project activity, academic grades vs target, athletic training mix + game stat trend, estimation accuracy table by category/kind. Categorical colours validated for the dark surface with the dataviz validator. Every chart has an explicit empty state.
 - [ ] 8. PWA/offline, onboarding, settings/backup UI, Playwright e2e, docs (README, architecture, test results, limitations)
 
 ## Test status
@@ -27,4 +27,4 @@ Branch: `claude/project-thread-xld6fn`. App lives in `godspeed/`. Commands: `npm
 - Every route except Command Centre is code-split with `React.lazy`.
 
 ## Next step
-Workstream 7: Analytics (Recharts, honest empty states).
+Workstream 8: Settings, onboarding, PWA/offline, Playwright e2e, docs.
