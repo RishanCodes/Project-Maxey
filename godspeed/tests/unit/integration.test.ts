@@ -181,6 +181,19 @@ describe('Automation', () => {
     expect(skipped.some((x) => x.details[0].includes('Loop protection'))).toBe(true);
   });
 
+  it('scheduled reviews only run for slots the rule was around for, and catch up after the app was closed', async () => {
+    const now = new Date();
+    const rule = await saveRule({ name: 'Review', trigger: { type: 'review.scheduled', params: { weekday: (now.getDay() + 6) % 7, time: '00:00' } }, actions: [{ id: 'n', type: 'notify', params: { title: 'Review time' } }] });
+    // Created just now: yesterday's slot passed before the rule existed, so nothing runs.
+    expect(await runTimeTriggers(now)).toBe(0);
+    // Pretend the app was last open three days ago, before that slot: it is caught up once.
+    await db.automationRules.update(rule.id, { lastCheckedAt: new Date(now.getTime() - 3 * 86400000).toISOString() });
+    expect(await runTimeTriggers(now)).toBe(1);
+    const ex = (await db.automationExecutions.toArray()).find((x) => x.ruleId === rule.id)!;
+    expect(ex.catchUp).toBe(true);
+    expect(await runTimeTriggers(now)).toBe(0);
+  });
+
   it('holds record-changing actions for approval', async () => {
     const g = await repo.createGoal({ title: 'G' });
     const o = await repo.createObjective({ goalId: g.id, title: 'O' });

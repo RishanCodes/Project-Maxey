@@ -153,7 +153,8 @@ async function subjectsForTime(rule: AutomationRule, now: Date): Promise<Subject
       const slot = lastReviewSlot(now, weekday, time);
       // Only the most recent missed slot runs (no pile-up of missed weeks); only within 6 days.
       if (now.getTime() - slot.getTime() > 6 * DAY) return [];
-      if (lastChecked && slot <= lastChecked && rule.lastRunAt) return [];
+      // A slot that passed before the rule last checked (or before it existed) is not owed.
+      if (lastChecked && slot <= lastChecked) return [];
       return [{ ref: null, facts: { weekday }, dedupeKey: `${rule.id}:review:${slot.toISOString()}`, label: `Review ${slot.toLocaleDateString()}`, catchUp: now.getTime() - slot.getTime() > 10 * 60000 }];
     }
     default:
