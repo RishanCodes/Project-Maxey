@@ -195,6 +195,9 @@ export async function syncMilestones(opts: WriteOptions = {}): Promise<string[]>
   const now = opts.now ?? new Date();
   const iso = now.toISOString();
   const today = localDate(now);
+  // Snapshots record what progress actually was on a day. A backdated recompute (for example
+  // logging an old completion) only knows today's state, so it must not write a past snapshot.
+  const recordSnapshots = today === localDate(new Date());
   const inputs = await progressInputs();
   const [milestones, objectives, goals] = await Promise.all([db.milestones.toArray(), db.objectives.toArray(), db.goals.toArray()]);
   const newlyDone: Milestone[] = [];
@@ -210,15 +213,15 @@ export async function syncMilestones(opts: WriteOptions = {}): Promise<string[]>
         m.completedAt = null;
         await db.milestones.update(m.id, { completedAt: null, updatedAt: iso });
       }
-      await snapshot('milestone', m.id, today, p.value);
+      if (recordSnapshots) await snapshot('milestone', m.id, today, p.value);
     }
     for (const o of objectives) {
       const p = objectiveProgress(o, milestones, inputs);
-      if (p.value != null) await snapshot('objective', o.id, today, p.value);
+      if (recordSnapshots && p.value != null) await snapshot('objective', o.id, today, p.value);
     }
     for (const g of goals) {
       const p = goalProgress(g, objectives, milestones, inputs);
-      if (p.value != null) await snapshot('goal', g.id, today, p.value);
+      if (recordSnapshots && p.value != null) await snapshot('goal', g.id, today, p.value);
     }
   });
   for (const m of newlyDone) await emit('milestone.completed', { type: 'milestone', id: m.id }, { title: m.title, objectiveId: m.objectiveId }, opts.depth ?? 0);
