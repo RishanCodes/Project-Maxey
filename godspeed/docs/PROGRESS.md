@@ -10,13 +10,13 @@ Branch: `claude/project-thread-xld6fn`. App lives in `godspeed/`. Commands: `npm
   - Fixes in this pass: routine occurrences anchored at their preferred time before ranked work; protected time inside a commitment no longer reported as a conflict.
 - [x] 4. Objectives, skill trees, projects — `src/modules/objectives/Objectives.tsx` (goals, weighted objectives, milestones with 5 criteria types, prerequisites, metric updates, linked actions, review notes, progress history chart, blocked-objective alerts), `src/modules/skills/SkillTrees.tsx` (React Flow canvas: drag to position, connect to add prerequisite with cycle rejection, click edge to remove; node panel with states, ranks, requirements, practice, assessments, resources, history; JSON import/export), `src/modules/projects/Projects.tsx` (project list with inactivity and dependency flags, Kanban board with drag and drop, roadmap phases + timeline, features/bugs/backlog with dependencies and "make it a task", linked notes, activity).
   - Fix: progress snapshots are only written for the real current day, so backdated recomputes can't fabricate history.
-- [ ] 5. Academics, athletics, knowledge, journal UI
+- [x] 5. Academics, athletics, knowledge, journal — `src/modules/academics` (subjects with grading weights that must total 100%, assignments/exams/grades, weighted grade per category, upcoming deadlines, "Plan study" runs the Scheduling Engine and shows an accept/postpone recommendation, subject notes/resources, academic objective link), `src/modules/athletics` (sessions with RPE, drills and skill practice credit; games with customisable stats, season averages and per-stat history; daily recovery check-in; weekly development review; load chart with optional ceiling; no diagnosis, rest framed positively), `src/modules/knowledge` (markdown via marked + DOMPurify, [[wiki links]] with backlinks, folders, tags, full-text search, related notes by links/tags/records/keywords with reasons, resource library, idea inbox → task, pinned, archive, cross-module refs via `src/components/refs.tsx`), `src/modules/journal` (daily with custom prompts, weekly reflection, memories, achievements, calendar browse, search, tags, links to goals/projects; private).
 - [ ] 6. Automation builder UI
 - [ ] 7. Analytics
 - [ ] 8. PWA/offline, onboarding, settings/backup UI, Playwright e2e, docs (README, architecture, test results, limitations)
 
 ## Test status
-48 Vitest tests (engines + integration against fake-indexeddb) passing. Type check clean. Build OK.
+54 Vitest tests (incl. markdown sanitisation, search, related notes) (engines + integration against fake-indexeddb) passing. Type check clean. Build OK.
 
 ## Architectural decisions
 - Local-first: Dexie/IndexedDB is the only store. Two isolated databases: `godspeed-os` (real) and `godspeed-os-example` (example data), chosen via `localStorage['godspeed.workspace']`.
@@ -26,4 +26,4 @@ Branch: `claude/project-thread-xld6fn`. App lives in `godspeed/`. Commands: `npm
 - Every route except Command Centre is code-split with `React.lazy`.
 
 ## Next step
-Workstream 5: Academics, Athletics, Knowledge, Journal.
+Workstream 6: Automation page (visual rule builder).

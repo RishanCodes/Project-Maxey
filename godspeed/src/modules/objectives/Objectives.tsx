@@ -270,7 +270,7 @@ function GoalDetail({ goal, data, inputs, onEdit }: { goal: Goal; data: Data; in
                       <XAxis dataKey="date" tickFormatter={(d) => formatDate(d, { month: 'short', day: 'numeric' })} tick={{ fill: 'var(--color-faint)', fontSize: 10 }} axisLine={false} tickLine={false} minTickGap={24} />
                       <YAxis domain={[0, 100]} tick={{ fill: 'var(--color-faint)', fontSize: 10 }} axisLine={false} tickLine={false} ticks={[0, 50, 100]} />
                       <Tooltip contentStyle={{ background: 'var(--color-surface-2)', border: '1px solid var(--color-line)', borderRadius: 8, fontSize: 12 }} labelFormatter={(d) => formatDate(String(d))} formatter={(v) => [`${Math.round(Number(v))}%`, 'Progress']} />
-                      <Area type="monotone" dataKey="value" stroke="var(--accent)" strokeWidth={2} fill="url(#goalFill)" dot={false} activeDot={{ r: 4 }} />
+                      <Area isAnimationActive={false} type="monotone" dataKey="value" stroke="var(--accent)" strokeWidth={2} fill="url(#goalFill)" dot={false} activeDot={{ r: 4 }} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
